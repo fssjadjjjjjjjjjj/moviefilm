@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.splus.cinema.twa",
+        "sha256_cert_fingerprints": ["AB:9D:FC:7B:BB:ED:F7:85:9B:D4:60:77:86:B8:DE:D9:F3:03:A9:D5:D3:F8:12:A9:68:1E:61:E2:F9:11:21:E9"]
+      }
+    }]

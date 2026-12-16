@@ -1,0 +1,98 @@
+/**
+ * Payload-First Security TDD specification tests for the Dirty Dozen vectors.
+ * Run against Firebase Rules Unit Testing emulator when available.
+ */
+export const dirtyDozenPayloads = [
+  {
+    name: '1. Unauthenticated Title Create',
+    auth: null,
+    path: '/titles/t1',
+    op: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Unverified Email Write',
+    auth: { uid: 'u1', email_verified: false },
+    path: '/titles/t1',
+    op: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Identity Spoofing on Create',
+    auth: { uid: 'attacker', email_verified: true },
+    path: '/titles/t1',
+    op: 'create',
+    data: { ownerId: 'victim' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Shadow Field Injection',
+    auth: { uid: 'u1', email_verified: true },
+    path: '/titles/t1',
+    op: 'create',
+    data: { ownerId: 'u1', isAdmin: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Client Timestamp Forgery',
+    auth: { uid: 'u1', email_verified: true },
+    path: '/titles/t1',
+    op: 'create',
+    data: { ownerId: 'u1', createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. ID Poisoning Attack',
+    auth: { uid: 'u1', email_verified: true },
+    path: `/titles/${'a'.repeat(200)}`,
+    op: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Oversized URL Exhaustion',
+    auth: { uid: 'u1', email_verified: true },
+    path: '/titles/t1',
+    op: 'create',
+    data: { heroBannerUrl: 'https://example.com/' + 'x'.repeat(3000) },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Cross-Owner List Scraping',
+    auth: { uid: 'attacker', email_verified: true },
+    path: '/titles',
+    op: 'list',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Owner Transfer on Update',
+    auth: { uid: 'u1', email_verified: true },
+    path: '/titles/t1',
+    op: 'update',
+    data: { ownerId: 'u2' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Orphaned Episode Injection',
+    auth: { uid: 'u1', email_verified: true },
+    path: '/titles/nonexistent/episodes/ep1',
+    op: 'create',
+    data: { ownerId: 'u1', titleId: 'nonexistent' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Cross-User Episode Injection',
+    auth: { uid: 'attacker', email_verified: true },
+    path: '/titles/victimTitle/episodes/ep1',
+    op: 'create',
+    data: { ownerId: 'attacker', titleId: 'victimTitle' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. WatchProgress Negative Position Poisoning',
+    auth: { uid: 'u1', email_verified: true },
+    path: '/watchProgress/u1_t1',
+    op: 'update',
+    data: { positionSeconds: -50 },
+    expected: 'PERMISSION_DENIED',
+  },
+];

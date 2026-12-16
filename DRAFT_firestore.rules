@@ -1,0 +1,238 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMediaTitle(data) {
+      return data.keys().hasAll([
+          'ownerId', 'visibility', 'title', 'mediaType', 'heroBannerUrl', 'posterUrl', 'logoUrl',
+          'embedUrl', 'synopsis', 'genre', 'releaseYear', 'durationLabel',
+          'maturityRating', 'cast', 'director', 'featuredInHero', 'heroOrder',
+          'isTrending', 'isNew', 'inMyList', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'visibility', 'title', 'mediaType', 'sourceType', 'heroBannerUrl', 'posterUrl',
+          'logoUrl', 'embedUrl', 'trailerUrl', 'synopsis', 'genre', 'releaseYear', 'releaseDate',
+          'durationLabel', 'maturityRating', 'cast', 'director', 'featuredInHero', 'heroOrder',
+          'isTrending', 'isNew', 'inMyList', 'tmdbId', 'isIndian', 'voteAverage',
+          'qualityBadges', 'isUserAdded', 'isAutoUploaded', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.visibility is string
+        && (data.visibility == 'public' || data.visibility == 'private')
+        && data.title is string
+        && data.title.size() >= 1 && data.title.size() <= 160
+        && data.mediaType is string
+        && (data.mediaType == 'movie' || data.mediaType == 'series')
+        && (!('sourceType' in data) || (data.sourceType is string && data.sourceType in ['file', 'vimeo', 'youtube', 'embed']))
+        && (!('qualityBadges' in data) || (
+          data.qualityBadges is list
+          && data.qualityBadges.size() <= 5
+          && data.qualityBadges.hasOnly(['bose', '4k', 'dolby', 'dolby_atmos', 'dolby_vision'])
+          && (data.qualityBadges.size() == 0 || data.qualityBadges[0] is string)
+        ))
+        && data.heroBannerUrl is string && data.heroBannerUrl.size() <= 450000
+        && data.posterUrl is string && data.posterUrl.size() <= 450000
+        && data.logoUrl is string && data.logoUrl.size() <= 250000
+        && data.embedUrl is string && data.embedUrl.size() <= 2048
+        && (!('trailerUrl' in data) || (data.trailerUrl is string && data.trailerUrl.size() <= 2048))
+        && data.synopsis is string && data.synopsis.size() <= 1200
+        && data.genre is string && data.genre.size() <= 80
+        && data.releaseYear is string && data.releaseYear.size() <= 16
+        && (!('releaseDate' in data) || (data.releaseDate is string && data.releaseDate.size() <= 32))
+        && data.durationLabel is string && data.durationLabel.size() <= 40
+        && data.maturityRating is string && data.maturityRating.size() <= 24
+        && data.cast is string && data.cast.size() <= 300
+        && data.director is string && data.director.size() <= 160
+        && data.featuredInHero is bool
+        && data.heroOrder is int && data.heroOrder >= 0 && data.heroOrder <= 99
+        && data.isTrending is bool
+        && data.isNew is bool
+        && data.inMyList is bool
+        && (!('tmdbId' in data) || (data.tmdbId is int && data.tmdbId >= 0 && data.tmdbId <= 999999999))
+        && (!('isIndian' in data) || data.isIndian is bool)
+        && (!('voteAverage' in data) || ((data.voteAverage is int || data.voteAverage is float) && data.voteAverage >= 0 && data.voteAverage <= 10))
+        && (!('isUserAdded' in data) || data.isUserAdded is bool)
+        && (!('isAutoUploaded' in data) || data.isAutoUploaded is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEpisode(data, titleId) {
+      return data.keys().hasAll([
+          'ownerId', 'visibility', 'titleId', 'seasonNumber', 'episodeNumber', 'episodeTitle',
+          'embedUrl', 'thumbnailUrl', 'durationLabel', 'synopsis', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'visibility', 'titleId', 'sourceType', 'seasonNumber', 'episodeNumber',
+          'episodeTitle', 'embedUrl', 'thumbnailUrl', 'durationLabel', 'synopsis', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.visibility is string
+        && (data.visibility == 'public' || data.visibility == 'private')
+        && data.titleId is string
+        && isValidId(data.titleId)
+        && data.titleId == titleId
+        && (!('sourceType' in data) || (data.sourceType is string && data.sourceType in ['file', 'vimeo', 'youtube', 'embed']))
+        && data.seasonNumber is int
+        && data.seasonNumber >= 1 && data.seasonNumber <= 99
+        && data.episodeNumber is int
+        && data.episodeNumber >= 1 && data.episodeNumber <= 9999
+        && data.episodeTitle is string
+        && data.episodeTitle.size() >= 1 && data.episodeTitle.size() <= 180
+        && data.embedUrl is string
+        && data.embedUrl.size() >= 1 && data.embedUrl.size() <= 2048
+        && data.thumbnailUrl is string && data.thumbnailUrl.size() <= 250000
+        && data.durationLabel is string && data.durationLabel.size() <= 40
+        && data.synopsis is string && data.synopsis.size() <= 800
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWatchProgress(data) {
+      return data.keys().hasAll([
+          'ownerId', 'titleId', 'episodeId', 'positionSeconds', 'durationSeconds', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'titleId', 'episodeId', 'positionSeconds', 'durationSeconds', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.titleId is string
+        && isValidId(data.titleId)
+        && data.episodeId is string && data.episodeId.size() <= 128
+        && (data.positionSeconds is int || data.positionSeconds is float)
+        && data.positionSeconds >= 0
+        && (data.durationSeconds is int || data.durationSeconds is float)
+        && data.durationSeconds >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppSettings(data) {
+      return data.keys().hasAll([
+          'ownerId', 'cardEnabled', 'cardX', 'cardY', 'cardSize',
+          'episodeEnabled', 'episodeX', 'episodeY', 'episodeSize',
+          'heroEnabled', 'heroX', 'heroY', 'heroSize', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'cardEnabled', 'cardX', 'cardY', 'cardSize',
+          'episodeEnabled', 'episodeX', 'episodeY', 'episodeSize',
+          'heroEnabled', 'heroX', 'heroY', 'heroSize', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.cardEnabled is bool
+        && (data.cardX is int || data.cardX is float) && data.cardX >= 0 && data.cardX <= 100
+        && (data.cardY is int || data.cardY is float) && data.cardY >= 0 && data.cardY <= 100
+        && data.cardSize is int && data.cardSize >= 10 && data.cardSize <= 64
+        && data.episodeEnabled is bool
+        && (data.episodeX is int || data.episodeX is float) && data.episodeX >= 0 && data.episodeX <= 100
+        && (data.episodeY is int || data.episodeY is float) && data.episodeY >= 0 && data.episodeY <= 100
+        && data.episodeSize is int && data.episodeSize >= 10 && data.episodeSize <= 64
+        && data.heroEnabled is bool
+        && (data.heroX is int || data.heroX is float) && data.heroX >= 0 && data.heroX <= 100
+        && (data.heroY is int || data.heroY is float) && data.heroY >= 0 && data.heroY <= 100
+        && data.heroSize is int && data.heroSize >= 10 && data.heroSize <= 64
+        && data.updatedAt is timestamp;
+    }
+
+    match /titles/{titleId} {
+      allow get: if isValidId(titleId) && (resource == null || existing().visibility == 'public');
+      allow list: if existing().visibility == 'public';
+      allow create: if isValidId(titleId)
+        && isValidMediaTitle(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(titleId)
+        && isValidMediaTitle(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'visibility', 'title', 'mediaType', 'sourceType', 'heroBannerUrl', 'posterUrl', 'logoUrl',
+            'embedUrl', 'trailerUrl', 'synopsis', 'genre', 'releaseYear', 'releaseDate', 'durationLabel',
+            'maturityRating', 'cast', 'director', 'featuredInHero', 'heroOrder',
+            'isTrending', 'isNew', 'inMyList', 'tmdbId', 'isIndian', 'voteAverage',
+            'qualityBadges', 'isUserAdded', 'isAutoUploaded', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['inMyList', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['featuredInHero', 'heroOrder', 'updatedAt'])
+        );
+      allow delete: if isValidId(titleId) && existing().visibility == 'public';
+
+      match /episodes/{episodeId} {
+        allow get: if isValidId(titleId) && isValidId(episodeId) && (resource == null || existing().visibility == 'public');
+        allow list: if isValidId(titleId) && existing().visibility == 'public';
+        allow create: if isValidId(titleId)
+          && isValidId(episodeId)
+          && isValidEpisode(incoming(), titleId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/titles/$(titleId));
+        allow update: if isValidId(titleId)
+          && isValidId(episodeId)
+          && isValidEpisode(incoming(), titleId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().titleId == existing().titleId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'visibility', 'sourceType', 'seasonNumber', 'episodeNumber', 'episodeTitle',
+            'embedUrl', 'thumbnailUrl', 'durationLabel', 'synopsis', 'updatedAt'
+          ]);
+        allow delete: if isValidId(titleId) && isValidId(episodeId) && existing().visibility == 'public';
+      }
+    }
+
+    match /watchProgress/{progressId} {
+      allow get: if isValidId(progressId) && (resource == null || existing().ownerId is string);
+      allow list: if existing().ownerId is string;
+      allow create: if isValidId(progressId)
+        && isValidWatchProgress(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(progressId)
+        && isValidWatchProgress(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().titleId == existing().titleId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'episodeId', 'positionSeconds', 'durationSeconds', 'updatedAt'
+        ]);
+      allow delete: if isValidId(progressId) && existing().ownerId is string;
+    }
+
+    match /appSettings/{settingId} {
+      allow get: if isValidId(settingId) && (resource == null || existing().ownerId is string);
+      allow create: if isValidId(settingId)
+        && isValidAppSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isValidAppSettings(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'cardEnabled', 'cardX', 'cardY', 'cardSize',
+          'episodeEnabled', 'episodeX', 'episodeY', 'episodeSize',
+          'heroEnabled', 'heroX', 'heroY', 'heroSize', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

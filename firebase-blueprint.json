@@ -1,0 +1,336 @@
+{
+  "entities": {
+    "MediaTitle": {
+      "title": "MediaTitle",
+      "description": "A movie or series entry with canonical TMDB metadata, poster, backdrop, title logo, cast/director, trailer, and optional licensed playback source.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner identifier."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private"],
+          "description": "Public visibility for all viewers."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Movie or series title."
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["movie", "series"],
+          "description": "Standalone movie or multi-episode series."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["file", "vimeo", "youtube", "embed"],
+          "description": "Playback engine type: HTML5 file/HLS, Vimeo API, YouTube API, or legacy embed."
+        },
+        "heroBannerUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 450000,
+          "description": "16:9 hero banner backdrop image URL or compressed image data."
+        },
+        "posterUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 450000,
+          "description": "Portrait 2:3 poster image URL or compressed image data."
+        },
+        "logoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250000,
+          "description": "Transparent title logo PNG URL or compressed image data."
+        },
+        "embedUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048,
+          "description": "Owner licensed video file/HLS URL, Vimeo URL, or embed URL."
+        },
+        "trailerUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048,
+          "description": "Official YouTube trailer URL from TMDB."
+        },
+        "synopsis": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1200,
+          "description": "Editorial summary of the title."
+        },
+        "genre": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Genre label."
+        },
+        "releaseYear": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 16,
+          "description": "Release year string."
+        },
+        "releaseDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "description": "ISO release date string (YYYY-MM-DD)."
+        },
+        "durationLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Runtime or season count label."
+        },
+        "maturityRating": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "description": "Content rating such as PG-13 or TV-MA."
+        },
+        "cast": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Comma-separated cast names."
+        },
+        "director": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Director or creator name."
+        },
+        "featuredInHero": {
+          "type": "boolean",
+          "description": "Whether this title appears in the main hero showcase."
+        },
+        "heroOrder": {
+          "type": "integer",
+          "description": "Ordering position in hero banner (0-99)."
+        },
+        "isTrending": {
+          "type": "boolean",
+          "description": "Whether this title appears in Trending."
+        },
+        "isNew": {
+          "type": "boolean",
+          "description": "Whether this title appears in New Releases."
+        },
+        "inMyList": {
+          "type": "boolean",
+          "description": "Whether this title is saved to My List."
+        },
+        "tmdbId": {
+          "type": "integer",
+          "description": "Canonical TMDB numeric ID."
+        },
+        "isIndian": {
+          "type": "boolean",
+          "description": "Whether the title originates from India (IN)."
+        },
+        "voteAverage": {
+          "type": "number",
+          "description": "TMDB user score (0-10)."
+        },
+        "qualityBadges": {
+          "type": "array",
+          "description": "Selected sound and video quality badge IDs (bose, 4k, dolby, dolby_atmos, dolby_vision)."
+        },
+        "isUserAdded": {
+          "type": "boolean",
+          "description": "Whether this title was manually added or saved by the Studio owner."
+        },
+        "isAutoUploaded": {
+          "type": "boolean",
+          "description": "Whether this title was auto-uploaded by discovery batch workers."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "visibility",
+        "title",
+        "mediaType",
+        "heroBannerUrl",
+        "posterUrl",
+        "logoUrl",
+        "embedUrl",
+        "synopsis",
+        "genre",
+        "releaseYear",
+        "durationLabel",
+        "maturityRating",
+        "cast",
+        "director",
+        "featuredInHero",
+        "heroOrder",
+        "isTrending",
+        "isNew",
+        "inMyList",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Episode": {
+      "title": "Episode",
+      "description": "Individual episode belonging to a series.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private"]
+        },
+        "titleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["file", "vimeo", "youtube", "embed"]
+        },
+        "seasonNumber": { "type": "integer" },
+        "episodeNumber": { "type": "integer" },
+        "episodeTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "embedUrl": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "thumbnailUrl": { "type": "string", "minLength": 0, "maxLength": 250000 },
+        "durationLabel": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "synopsis": { "type": "string", "minLength": 0, "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "visibility",
+        "titleId",
+        "seasonNumber",
+        "episodeNumber",
+        "episodeTitle",
+        "embedUrl",
+        "thumbnailUrl",
+        "durationLabel",
+        "synopsis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WatchProgress": {
+      "title": "WatchProgress",
+      "description": "Playback resume progress for a title or episode.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "titleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "episodeId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "positionSeconds": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "titleId",
+        "episodeId",
+        "positionSeconds",
+        "durationSeconds",
+        "updatedAt"
+      ]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Studio-configured global display and watched tick placement settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cardEnabled": { "type": "boolean" },
+        "cardX": { "type": "number" },
+        "cardY": { "type": "number" },
+        "cardSize": { "type": "integer" },
+        "episodeEnabled": { "type": "boolean" },
+        "episodeX": { "type": "number" },
+        "episodeY": { "type": "number" },
+        "episodeSize": { "type": "integer" },
+        "heroEnabled": { "type": "boolean" },
+        "heroX": { "type": "number" },
+        "heroY": { "type": "number" },
+        "heroSize": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "cardEnabled",
+        "cardX",
+        "cardY",
+        "cardSize",
+        "episodeEnabled",
+        "episodeX",
+        "episodeY",
+        "episodeSize",
+        "heroEnabled",
+        "heroX",
+        "heroY",
+        "heroSize",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/titles/{titleId}": {
+      "schema": { "$ref": "#/entities/MediaTitle" },
+      "description": "Public cinema catalog titles (curated & licensed titles writable by Studio owner)."
+    },
+    "/titles/{titleId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/Episode" },
+      "description": "Public episodes subcollection (writable by Studio owner)."
+    },
+    "/watchProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/WatchProgress" },
+      "description": "Persistent Continue Watching progress per viewer."
+    },
+    "/appSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global Studio display settings for watched indicator placement and sizing."
+    }
+  }
+}
